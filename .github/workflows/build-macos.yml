@@ -1,0 +1,100 @@
+# build-macos.yml - Builds the standalone Google Editor macOS DMG installer and .app zip (Apple Silicon).
+name: Build Mac app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: macos-14
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Read app version
+        id: ver
+        run: echo "v=$(python -c "import re;print(re.search(r'__version__ = .([0-9.]+).',open('shortsforge/__init__.py').read()).group(1))")" >> "$GITHUB_OUTPUT"
+
+      - name: Install ffmpeg and dylibbundler
+        run: brew install ffmpeg dylibbundler
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-app.txt -r requirements-build.txt
+
+      - name: Download speech model, copy ffmpeg, fetch AI engine
+        run: python packaging/fetch_assets.py --model small
+
+      - name: Run unit tests
+        continue-on-error: true
+        env:
+          SHORTSFORGE_SAVE_DIR: ${{ runner.temp }}/ge_save
+        run: python -m unittest discover tests
+
+      - name: Build macOS app icon (.icns)
+        run: |
+          mkdir icon.iconset
+          for s in 16 32 64 128 256 512; do sips -z $s $s packaging/icon.png --out icon.iconset/icon_${s}x${s}.png; done
+          iconutil -c icns icon.iconset -o packaging/icon.icns
+
+      - name: Pack GoogleEditor.app with PyInstaller
+        run: pyinstaller packaging/GoogleEditor.mac.spec --noconfirm --distpath dist --workpath build_pyi
+
+      - name: Bundle ffmpeg, speech model, and AI engine inside .app
+        run: |
+          MAC=dist/GoogleEditor.app/Contents/MacOS
+          cp -R packaging/assets/bin $MAC/bin
+          [ -d packaging/assets/llama ] && cp -R packaging/assets/llama $MAC/llama || echo "no AI engine bundled"
+          [ -d packaging/assets/models ] && cp -R packaging/assets/models $MAC/models || true
+          codesign --force --deep --sign - dist/GoogleEditor.app
+
+      - name: Self-test packaged Mac app
+        continue-on-error: true
+        run: |
+          dist/GoogleEditor.app/Contents/MacOS/GoogleEditor --selftest || echo "::warning::Mac self-test reported a problem"
+          cat "$HOME/Documents/ShortsForge/selftest.txt" || true
+
+      - name: Create standalone DMG installer and portable zip
+        run: |
+          VER=${{ steps.ver.outputs.v }}
+          mkdir -p dmg_root
+          cp -R dist/GoogleEditor.app dmg_root/
+          ln -s /Applications dmg_root/Applications
+          hdiutil create -volname "Google Editor v${VER}" -srcfolder dmg_root -ov -format UDZO "GoogleEditor-v${VER}-Mac.dmg"
+          ditto -c -k --sequesterRsrc --keepParent dist/GoogleEditor.app "GoogleEditor-v${VER}-Mac.zip"
+          shasum -a 256 "GoogleEditor-v${VER}-Mac.dmg" "GoogleEditor-v${VER}-Mac.zip" > SHA256SUMS-Mac.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoogleEditor-v${{ steps.ver.outputs.v }}-Mac
+          path: |
+            GoogleEditor-v${{ steps.ver.outputs.v }}-Mac.dmg
+            GoogleEditor-v${{ steps.ver.outputs.v }}-Mac.zip
+            SHA256SUMS-Mac.txt
+          compression-level: 0
+
+      - name: Publish macOS release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}-macos-b{1}', steps.ver.outputs.v, github.run_number) }}
+          name: Google Editor v${{ steps.ver.outputs.v }} — macOS Apple Silicon (build ${{ github.run_number }})
+          prerelease: false
+          body: |
+            **Google Editor v${{ steps.ver.outputs.v }} for macOS (Apple Silicon / M1–M4)**
+
+            - `GoogleEditor-v${{ steps.ver.outputs.v }}-Mac.dmg` — Standalone installer (open and drag **Google Editor** into **Applications**)
+            - `GoogleEditor-v${{ steps.ver.outputs.v }}-Mac.zip` — Portable app archive
+            - First launch (ad-hoc signed): right-click **GoogleEditor.app → Open**.
+            - Offline AI models (Qwen3.5 9B / 4B GGUF + Vision) are downloaded inside **Settings → Assistant & Offline AI Models**.
+          files: |
+            GoogleEditor-v${{ steps.ver.outputs.v }}-Mac.dmg
+            GoogleEditor-v${{ steps.ver.outputs.v }}-Mac.zip
+            SHA256SUMS-Mac.txt

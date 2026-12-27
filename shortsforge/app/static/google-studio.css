@@ -1,0 +1,780 @@
+/* =====================================================================================
+   google-studio.css — Google Editor modernized Pro-NLE design system (look: "cinema")
+   Obsidian Slate surfaces + Studio Sky-Teal accent + Emerald/Amber semantic tracks.
+   Supports both Dark (default) and Daylight Light modes, responsive phone layout,
+   and respects prefers-reduced-motion. Built with modern CSS (color-scheme,
+   accent-color, scrollbar-color, dialog::backdrop blur, crisp focus rings).
+   ===================================================================================== */
+
+:root {
+  color-scheme: light dark;
+  --ge-font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ge-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---------- Cinema Dark Tokens (default look) ---------- */
+html[data-look="cinema"]:root {
+  color-scheme: dark;
+  --bench: #0a0e16;
+  --panel: #111824;
+  --panel-2: #172030;
+  --elevated: #1c273b;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --rule: #243044;
+  --rule-strong: #334155;
+  --field: #0d131d;
+  --leader: #0ea5e9;
+  --leader-hi: #38bdf8;
+  --on-leader: #06131f;
+  --success: #10b981;
+  --amber: #f59e0b;
+  --kill: #f43f5e;
+  --warn: #2c2108;
+  --warn-line: #b45309;
+  --err: #33131b;
+  --flash: #112a3d;
+  --log: #070a10;
+  --log-ink: #cbd5e1;
+  --you: #0ea5e9;
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);
+  --track-v: #0ea5e9;
+  --track-o: #6366f1;
+  --track-t: #f59e0b;
+  --track-a: #10b981;
+  scrollbar-color: #475569 #0f172a;
+}
+
+/* ---------- Daylight Light Tokens ---------- */
+html[data-look="cinema"][data-theme="light"]:root {
+  color-scheme: light;
+  --bench: #f1f5f9;
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --elevated: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --rule: #dce3ec;
+  --rule-strong: #cbd5e1;
+  --field: #f8fafc;
+  --leader: #0284c7;
+  --leader-hi: #0369a1;
+  --on-leader: #ffffff;
+  --success: #059669;
+  --amber: #d97706;
+  --kill: #e11d48;
+  --warn: #fef3c7;
+  --warn-line: #d97706;
+  --err: #ffe4e6;
+  --flash: #e0f2fe;
+  --log: #0f172a;
+  --log-ink: #e2e8f0;
+  --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.14);
+  scrollbar-color: #64748b #e2e8f0;
+}
+
+/* ---------- Typography, Form Accent & Focus ---------- */
+html[data-look="cinema"] body {
+  font-family: var(--ge-font);
+  background: var(--bench);
+  color: var(--ink);
+  accent-color: var(--leader);
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-look="cinema"] kbd,
+html[data-look="cinema"] #eTime,
+html[data-look="cinema"] #eFrameNo,
+html[data-look="cinema"] .fno,
+html[data-look="cinema"] .jobpct,
+html[data-look="cinema"] .jobeta {
+  font-family: var(--ge-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-look="cinema"] kbd {
+  background: var(--elevated);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 11px;
+  color: var(--ink);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+html[data-look="cinema"] :focus-visible {
+  outline: 2px solid var(--leader-hi);
+  outline-offset: 2px;
+}
+
+/* Fallback progress bar / range tint when accent-color is unavailable */
+@supports not (accent-color: #0ea5e9) {
+  html[data-look="cinema"] progress {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--rule);
+  }
+  html[data-look="cinema"] progress::-webkit-progress-bar {
+    background: var(--rule);
+    border-radius: 999px;
+  }
+  html[data-look="cinema"] progress::-webkit-progress-value {
+    background: var(--leader);
+    border-radius: 999px;
+  }
+}
+
+/* ---------- Custom Geometric Brand Mark ---------- */
+.ge-logo-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+  flex: none;
+  position: relative;
+}
+.ge-logo-mark::after {
+  content: "";
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-style: solid;
+  border-width: 5px 0 5px 9px;
+  border-color: transparent transparent transparent #ffffff;
+}
+
+/* ---------- Top App Bar (Studio Chrome) ---------- */
+html[data-look="cinema"] .appbar {
+  height: 50px;
+  padding: 0 16px;
+  gap: 14px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+
+html[data-look="cinema"] .ab-brand {
+  min-width: 184px;
+  gap: 10px;
+}
+
+html[data-look="cinema"] .ab-brand b {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+html[data-look="cinema"] .ab-brand .logo,
+html[data-look="cinema"] .wb-title .logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+  box-shadow: 0 1px 6px rgba(14, 165, 233, 0.35);
+}
+
+html[data-look="cinema"] .ab-where {
+  background: var(--field);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 4px 12px;
+  max-width: 420px;
+  flex: 0 1 auto;
+  margin-right: auto;
+}
+
+html[data-look="cinema"] .ab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--field);
+  border: 1px solid var(--rule);
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+html[data-look="cinema"] .ab-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  flex: none;
+}
+
+html[data-look="cinema"] .ab-status.busy::before {
+  background: var(--leader-hi);
+  animation: gePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes gePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+/* ---------- Modern Sidebar Navigation Rail ---------- */
+html[data-look="cinema"] .rail {
+  background: var(--panel);
+  border-right: 1px solid var(--rule);
+  padding: 14px 10px;
+  gap: 10px;
+}
+
+html[data-look="cinema"] .tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+html[data-look="cinema"] .tab {
+  height: 40px;
+  border-radius: 9px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+html[data-look="cinema"] .tab:hover:not([aria-current="page"]) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+
+html[data-look="cinema"] .tab[aria-current="page"],
+html[data-look="cinema"] .tab[aria-current="page"]:hover {
+  background: color-mix(in srgb, var(--leader) 14%, transparent);
+  color: var(--leader-hi);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--leader);
+}
+
+html[data-look="cinema"][data-theme="light"] .tab[aria-current="page"] {
+  color: var(--leader);
+}
+
+html[data-look="cinema"] .badge {
+  background: var(--kill);
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+}
+
+/* ---------- Buttons & Inputs ---------- */
+html[data-look="cinema"] button {
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-weight: 500;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+html[data-look="cinema"] button:hover:not(:disabled) {
+  background: var(--elevated);
+  border-color: var(--rule-strong);
+}
+
+html[data-look="cinema"] button:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+html[data-look="cinema"] button.primary {
+  background: linear-gradient(180deg, var(--leader-hi), var(--leader));
+  color: var(--on-leader);
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--leader) 30%, transparent);
+}
+
+html[data-look="cinema"] button.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: linear-gradient(180deg, var(--leader-hi), var(--leader));
+}
+
+html[data-look="cinema"] button.quiet {
+  background: transparent;
+  border-color: var(--rule);
+}
+
+html[data-look="cinema"] button.quiet:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+html[data-look="cinema"] input[type="text"],
+html[data-look="cinema"] input[type="password"],
+html[data-look="cinema"] input[type="number"],
+html[data-look="cinema"] select,
+html[data-look="cinema"] textarea {
+  background: var(--field);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+html[data-look="cinema"] input[type="text"]:focus,
+html[data-look="cinema"] input[type="password"]:focus,
+html[data-look="cinema"] input[type="number"]:focus,
+html[data-look="cinema"] select:focus,
+html[data-look="cinema"] textarea:focus {
+  outline: none;
+  border-color: var(--leader);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--leader) 20%, transparent);
+}
+
+/* ---------- View Transitions ---------- */
+html[data-look="cinema"] .view:not([hidden]) {
+  animation: geFadeIn 0.18s ease-out;
+}
+@keyframes geFadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Create Studio ---------- */
+html[data-look="cinema"] #view-create {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+html[data-look="cinema"] #view-create h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+
+html[data-look="cinema"] #view-create .lead {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 18px;
+}
+
+html[data-look="cinema"] #view-create .create > section {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-look="cinema"] .seg {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--field);
+  padding: 3px;
+  gap: 4px;
+}
+
+html[data-look="cinema"] .seg label {
+  border-radius: 7px;
+  border: 0 !important;
+  padding: 11px 12px;
+  color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+html[data-look="cinema"] .seg label:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+html[data-look="cinema"] .seg label:has(input:checked) {
+  background: var(--elevated);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), inset 0 0 0 1px color-mix(in srgb, var(--leader) 55%, transparent);
+}
+
+html[data-look="cinema"] button#go.big {
+  height: 50px;
+  font-size: 16px;
+  border-radius: 12px;
+  letter-spacing: -0.01em;
+}
+
+/* Format preset chips inside Create */
+.ge-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.ge-chip {
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--rule) !important;
+  background: var(--field) !important;
+  color: var(--muted) !important;
+}
+
+.ge-chip:hover {
+  color: var(--ink) !important;
+  border-color: var(--leader) !important;
+}
+
+.ge-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--leader) 18%, transparent) !important;
+  color: var(--leader-hi) !important;
+  border-color: var(--leader) !important;
+}
+
+html[data-look="cinema"][data-theme="light"] .ge-chip[aria-pressed="true"] {
+  color: var(--leader) !important;
+}
+
+/* ---------- Clips Gallery ---------- */
+html[data-look="cinema"] .card,
+html[data-look="cinema"] .projcard,
+html[data-look="cinema"] .clip {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-look="cinema"] .jobstrip {
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--leader) 45%, var(--rule));
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-look="cinema"] .jobstrip .bar {
+  background: var(--field);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+html[data-look="cinema"] .jobstrip .bar i {
+  background: linear-gradient(90deg, var(--leader), var(--success));
+  border-radius: 999px;
+}
+
+/* ---------- Pro NLE Editor Workspace ---------- */
+html[data-look="cinema"] .ebar {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 11px;
+  padding: 6px 10px;
+}
+
+html[data-look="cinema"] .estage {
+  border-radius: 10px;
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+html[data-look="cinema"] .eside {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+html[data-look="cinema"] .itabs button[aria-selected="true"] {
+  color: var(--leader-hi);
+  border-bottom-color: var(--leader);
+}
+
+html[data-look="cinema"] .tlwrap {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 11px;
+}
+
+html[data-look="cinema"] .tlheads {
+  background: var(--panel-2);
+  border-right: 1px solid var(--rule);
+}
+
+html[data-look="cinema"] .item {
+  border-radius: 6px;
+  border-color: var(--rule-strong);
+  background: var(--elevated);
+}
+
+html[data-look="cinema"] .item[data-k="v"] {
+  box-shadow: inset 0 -3px 0 var(--track-v);
+}
+
+html[data-look="cinema"] .item[data-k="o"] {
+  box-shadow: inset 0 -3px 0 var(--track-o);
+}
+
+html[data-look="cinema"] .item[data-k="t"] {
+  box-shadow: inset 0 -3px 0 var(--track-t);
+}
+
+html[data-look="cinema"] .item[data-k="a"] {
+  box-shadow: inset 0 -3px 0 var(--track-a);
+}
+
+html[data-look="cinema"] .item.sel {
+  border: 2px solid var(--amber);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+html[data-look="cinema"] .playhead {
+  background: var(--kill);
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.55);
+}
+
+/* ---------- Ask Forge & Voiceover Command Dock ---------- */
+html[data-look="cinema"] .dock form {
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+  padding: 5px 6px 5px 14px;
+}
+
+html[data-look="cinema"] .dock input#dockInput {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-look="cinema"] .dock .mic.live,
+html[data-look="cinema"] .composer .mic.live {
+  background: color-mix(in srgb, var(--kill) 18%, transparent);
+  border-color: var(--kill);
+  color: var(--kill);
+  animation: geMicPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes geMicPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+}
+
+html[data-look="cinema"] .quick button {
+  border-radius: 999px;
+  height: 32px;
+  padding: 0 13px;
+  font-size: 13px;
+  background: var(--panel);
+  border-color: var(--rule);
+}
+
+html[data-look="cinema"] .quick button:hover {
+  border-color: var(--leader);
+  color: var(--leader-hi);
+}
+
+/* ---------- Dialogs & Settings Modal ---------- */
+html[data-look="cinema"] dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+}
+
+html[data-look="cinema"] dialog::backdrop {
+  background: rgba(2, 6, 23, 0.64);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+html[data-look="cinema"] dialog[open] {
+  animation: geDialogIn 0.16s ease-out;
+}
+
+@keyframes geDialogIn {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+html[data-look="cinema"] #settings .dlg-head {
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--rule);
+  padding: 16px 22px;
+}
+
+html[data-look="cinema"] #settings .dlg-body > section {
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+/* Enhanced GGUF Model Panel */
+.ge-ai-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--field);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+.ge-badge.ok {
+  border-color: color-mix(in srgb, var(--success) 55%, transparent);
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+
+.ge-badge.info {
+  border-color: color-mix(in srgb, var(--leader) 55%, transparent);
+  color: var(--leader-hi);
+  background: color-mix(in srgb, var(--leader) 10%, transparent);
+}
+
+html[data-look="cinema"][data-theme="light"] .ge-badge.info {
+  color: var(--leader);
+}
+
+/* Mobile bottom bar polish */
+@media (max-width: 860px) {
+  html, body {
+    overflow-x: hidden;
+  }
+  html[data-look="cinema"] .bottombar {
+    display: flex;
+    width: 100%;
+    max-width: 100vw;
+    padding: 4px 2px max(4px, env(safe-area-inset-bottom));
+    gap: 0;
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--rule);
+  }
+  html[data-look="cinema"] .bottombar .tab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 5px 2px;
+    font-size: 10.5px;
+    gap: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html[data-look="cinema"] .bottombar .tab[aria-current="page"] {
+    box-shadow: none;
+    background: color-mix(in srgb, var(--leader) 16%, transparent);
+    color: var(--leader-hi);
+  }
+  html[data-look="cinema"] .dock {
+    max-width: calc(100vw - 16px) !important;
+  }
+  html[data-look="cinema"] .dock form {
+    max-width: calc(100vw - 16px);
+    padding: 4px 5px 4px 10px;
+  }
+}
+
+/* ---------- Visual Polish & Spacing Refinements ---------- */
+html[data-look="cinema"] #abExport {
+  background: linear-gradient(180deg, var(--leader-hi), var(--leader)) !important;
+  border-color: transparent !important;
+  color: var(--on-leader) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--leader) 30%, transparent) !important;
+}
+
+html[data-look="cinema"] #eAdd.primary {
+  outline: none !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--leader) 28%, transparent) !important;
+}
+
+html[data-look="cinema"] .seg label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+}
+
+html[data-look="cinema"] .seg small {
+  font-size: 11.5px;
+  line-height: 1.25;
+  opacity: 0.78;
+}
+
+html[data-look="cinema"] #view-create,
+html[data-look="cinema"] #view-clips,
+html[data-look="cinema"] #view-find,
+html[data-look="cinema"] #view-teach,
+html[data-look="cinema"] #view-activity {
+  padding-bottom: 92px;
+}
+
+html[data-look="cinema"] #settings .dlg-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+html[data-look="cinema"] #settings .dlg-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 24px;
+}
+
+html[data-look="cinema"] #settings .dlg-body > section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html[data-look="cinema"] #settings .row {
+  gap: 10px;
+  align-items: center;
+}
+
+html[data-look="cinema"] #ePanelBar {
+  position: relative;
+  z-index: 3;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html[data-look="cinema"] *,
+  html[data-look="cinema"] *::before,
+  html[data-look="cinema"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

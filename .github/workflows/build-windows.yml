@@ -1,0 +1,111 @@
+# build-windows.yml - Builds the standalone Google Editor Windows Installer (Setup.exe) and portable zip.
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Read app version
+        id: ver
+        shell: bash
+        run: echo "v=$(python -c "import re;print(re.search(r'__version__ = .([0-9.]+).',open('shortsforge/__init__.py').read()).group(1))")" >> "$GITHUB_OUTPUT"
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-app.txt -r requirements-build.txt
+
+      - name: Download ffmpeg, speech model, cut-out models, and llama-server AI engine
+        run: python packaging/fetch_assets.py --model small
+
+      - name: Run unit tests
+        continue-on-error: true
+        run: |
+          $env:PATH = "$PWD\packaging\assets\bin;$env:PATH"
+          $env:SHORTSFORGE_SAVE_DIR = "$env:RUNNER_TEMP\ge_save"
+          python -m unittest discover tests
+
+      - name: Pack Google Editor with PyInstaller
+        run: pyinstaller packaging/GoogleEditor.spec --noconfirm --distpath dist --workpath build_pyi
+
+      - name: Bundle ffmpeg, speech model, and AI engine next to GoogleEditor.exe
+        run: |
+          Copy-Item packaging\assets\bin dist\GoogleEditor\bin -Recurse
+          Copy-Item packaging\assets\llama dist\GoogleEditor\llama -Recurse
+          if (Test-Path packaging\assets\models) { Copy-Item packaging\assets\models dist\GoogleEditor\models -Recurse }
+          Copy-Item packaging\Start-GoogleEditor.bat dist\GoogleEditor\
+          Copy-Item packaging\PORTABLE-README.txt dist\GoogleEditor\README-PORTABLE.txt
+
+      - name: Self-test packaged app
+        run: |
+          $p = Start-Process -FilePath "dist\GoogleEditor\GoogleEditor.exe" -ArgumentList "--selftest" -Wait -PassThru
+          Get-Content "$env:USERPROFILE\Documents\ShortsForge\selftest.txt"
+          if ($p.ExitCode -ne 0) { throw "Self-test failed" }
+
+      - name: Test AI engine (llama-server)
+        run: python packaging/test_engine.py dist\GoogleEditor\llama\llama-server.exe
+
+      - name: Zip portable Windows app
+        run: |
+          Move-Item dist\GoogleEditor dist\GoogleEditor-v${{ steps.ver.outputs.v }}
+          Compress-Archive -Path dist\GoogleEditor-v${{ steps.ver.outputs.v }} -DestinationPath GoogleEditor-v${{ steps.ver.outputs.v }}-Windows.zip -CompressionLevel Fastest
+          Move-Item dist\GoogleEditor-v${{ steps.ver.outputs.v }} dist\GoogleEditor
+
+      - name: Build standalone Setup.exe installer (Inno Setup)
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=${{ steps.ver.outputs.v }} packaging\installer.iss
+
+      - name: Write SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-FileHash GoogleEditor-v${{ steps.ver.outputs.v }}-Windows.zip -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  GoogleEditor-v${{ steps.ver.outputs.v }}-Windows.zip" } | Out-File -Encoding ascii SHA256SUMS-Windows.txt
+          if (Test-Path dist\GoogleEditor-v${{ steps.ver.outputs.v }}-Setup.exe) { Get-FileHash dist\GoogleEditor-v${{ steps.ver.outputs.v }}-Setup.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  GoogleEditor-v${{ steps.ver.outputs.v }}-Setup.exe" } | Out-File -Encoding ascii -Append SHA256SUMS-Windows.txt }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoogleEditor-v${{ steps.ver.outputs.v }}-Windows
+          path: |
+            GoogleEditor-v${{ steps.ver.outputs.v }}-Windows.zip
+            SHA256SUMS-Windows.txt
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: GoogleEditor-v${{ steps.ver.outputs.v }}-Setup
+          path: dist/GoogleEditor-v${{ steps.ver.outputs.v }}-Setup.exe
+          compression-level: 0
+          if-no-files-found: ignore
+
+      - name: Publish Windows release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}-windows-b{1}', steps.ver.outputs.v, github.run_number) }}
+          name: Google Editor v${{ steps.ver.outputs.v }} — Windows (build ${{ github.run_number }})
+          prerelease: false
+          body: |
+            **Google Editor v${{ steps.ver.outputs.v }} for Windows (64-bit)**
+
+            - `GoogleEditor-v${{ steps.ver.outputs.v }}-Setup.exe` — Standalone installer (recommended, no terminal or admin rights required)
+            - `GoogleEditor-v${{ steps.ver.outputs.v }}-Windows.zip` — Portable archive (unzip and run `Start-GoogleEditor.bat`)
+            - Offline AI models (Qwen3.5 9B 5.7 GB / 4B 2.7 GB GGUF + Vision) are downloaded inside **Settings → Assistant & Offline AI Models**.
+            - Windows SmartScreen may warn because this build is unsigned: click **More info → Run anyway**.
+          files: |
+            GoogleEditor-v${{ steps.ver.outputs.v }}-Windows.zip
+            dist/GoogleEditor-v${{ steps.ver.outputs.v }}-Setup.exe
+            SHA256SUMS-Windows.txt

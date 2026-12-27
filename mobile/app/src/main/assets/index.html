@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Google Editor Mobile</title>
+<style>
+  :root {
+    --bg: #0a0e16;
+    --panel: #111824;
+    --panel-2: #182233;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --rule: #243044;
+    --sky: #0ea5e9;
+    --sky-hi: #38bdf8;
+    --emerald: #10b981;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: radial-gradient(600px 420px at 50% 0%, rgba(14, 165, 233, 0.14), transparent 65%), var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .wrap { max-width: 440px; width: 100%; margin: 0 auto; display: grid; gap: 16px; }
+  .hero { text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .badge {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    display: grid; place-items: center;
+    box-shadow: 0 10px 28px rgba(14, 165, 233, 0.35);
+  }
+  .badge svg { width: 32px; height: 32px; }
+  h1 { margin: 4px 0 0; font-size: 24px; letter-spacing: -0.02em; }
+  p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 18px;
+    display: grid;
+    gap: 12px;
+  }
+  label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  input {
+    width: 100%; height: 46px; padding: 0 14px;
+    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--rule); border-radius: 10px;
+    font: inherit; font-size: 14px;
+  }
+  input:focus { outline: 2px solid var(--sky-hi); border-color: transparent; }
+  button {
+    height: 46px; border: 0; border-radius: 10px; font: inherit; font-weight: 700;
+    cursor: pointer; background: linear-gradient(180deg, var(--sky-hi), var(--sky));
+    color: #06131f;
+  }
+  button.secondary {
+    background: var(--panel-2); color: var(--ink); border: 1px solid var(--rule); font-weight: 600;
+    height: 40px; font-size: 13px;
+  }
+  .steps { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; font-size: 13px; color: var(--muted); }
+  .steps li { display: flex; gap: 10px; align-items: flex-start; }
+  .num {
+    width: 22px; height: 22px; flex: none; border-radius: 999px;
+    background: rgba(14, 165, 233, 0.16); color: var(--sky-hi);
+    font-size: 12px; font-weight: 700; display: grid; place-items: center;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--rule); color: var(--muted);
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="hero">
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="white"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </div>
+      <h1>Google Editor</h1>
+      <p>Connect to your desktop PC over Wi-Fi to upload videos, auto-cut Valorant/PUBG/GTA highlights, edit timelines, and control Forge by voice.</p>
+    </div>
+
+    <section class="card">
+      <label for="url">Desktop App Address (from Settings → Phone access)</label>
+      <input id="url" type="url" placeholder="http://192.168.1.10:8765/?t=..." autocomplete="off" autocapitalize="off">
+      <button id="connectBtn" type="button">Connect to Desktop Studio</button>
+      <button id="clearBtn" type="button" class="secondary">Clear Saved Address</button>
+    </section>
+
+    <section class="card">
+      <strong>Quick Setup</strong>
+      <ol class="steps">
+        <li><span class="num">1</span><span>Open <b>Google Editor</b> on your Windows or Mac PC.</span></li>
+        <li><span class="num">2</span><span>Go to <b>Settings → Use it from your phone</b> and switch it ON.</span></li>
+        <li><span class="num">3</span><span>Scan the QR code or copy the shown address above, then tap Connect.</span></li>
+      </ol>
+      <div class="chips">
+        <span class="chip">Valorant Kill Feed</span>
+        <span class="chip">PUBG / GTA / 12+ Games</span>
+        <span class="chip">Voiceover Forge AI</span>
+        <span class="chip">Qwen3.5 GGUF Offline</span>
+      </div>
+    </section>
+  </main>
+<script>
+  const input = document.getElementById('url');
+  const saved = (window.GEBridge && GEBridge.getSavedUrl) ? GEBridge.getSavedUrl() : '';
+  if (saved) input.value = saved;
+  document.getElementById('connectBtn').addEventListener('click', () => {
+    const val = input.value.trim();
+    if (!val) { input.focus(); return; }
+    if (window.GEBridge && GEBridge.connect) GEBridge.connect(val);
+    else location.href = val;
+  });
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    input.value = '';
+    if (window.GEBridge && GEBridge.clearSavedUrl) GEBridge.clearSavedUrl();
+  });
+</script>
+</body>
+</html>
